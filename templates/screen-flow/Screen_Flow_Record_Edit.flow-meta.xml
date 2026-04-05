@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>66.0</apiVersion>
+    <description>Screen flow that collects user input and updates a record.
+Demonstrates input variables, screen elements, and DML placement after screens.</description>
+    <label>Edit Contact Details</label>
+    <processType>Flow</processType>
+    <status>Draft</status>
+
+    <!-- Input variable: record ID passed from Lightning page or quick action -->
+    <variables>
+        <name>recordId</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+
+    <!-- Variable to hold the queried Contact record -->
+    <variables>
+        <name>varContact</name>
+        <dataType>SObject</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>Contact</objectType>
+    </variables>
+
+    <!-- Start: flow begins by querying the Contact -->
+    <start>
+        <locationX>50</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>get_Contact</targetReference>
+        </connector>
+    </start>
+
+    <!-- Get the Contact record -->
+    <recordLookups>
+        <name>get_Contact</name>
+        <label>Get Contact</label>
+        <connector>
+            <targetReference>screen_Edit_Details</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>screen_Error</targetReference>
+        </faultConnector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>recordId</elementReference>
+            </value>
+        </filters>
+        <object>Contact</object>
+        <outputReference>varContact</outputReference>
+        <queriedFields>Id</queriedFields>
+        <queriedFields>FirstName</queriedFields>
+        <queriedFields>LastName</queriedFields>
+        <queriedFields>Email</queriedFields>
+        <queriedFields>Phone</queriedFields>
+    </recordLookups>
+
+    <!-- Screen: display editable fields -->
+    <screens>
+        <name>screen_Edit_Details</name>
+        <label>Edit Contact Details</label>
+        <connector>
+            <targetReference>update_Contact</targetReference>
+        </connector>
+        <fields>
+            <name>input_FirstName</name>
+            <dataType>String</dataType>
+            <defaultValue>
+                <elementReference>varContact.FirstName</elementReference>
+            </defaultValue>
+            <fieldText>First Name</fieldText>
+            <fieldType>InputField</fieldType>
+            <isRequired>true</isRequired>
+        </fields>
+        <fields>
+            <name>input_LastName</name>
+            <dataType>String</dataType>
+            <defaultValue>
+                <elementReference>varContact.LastName</elementReference>
+            </defaultValue>
+            <fieldText>Last Name</fieldText>
+            <fieldType>InputField</fieldType>
+            <isRequired>true</isRequired>
+        </fields>
+        <fields>
+            <name>input_Email</name>
+            <dataType>String</dataType>
+            <defaultValue>
+                <elementReference>varContact.Email</elementReference>
+            </defaultValue>
+            <fieldText>Email</fieldText>
+            <fieldType>InputField</fieldType>
+        </fields>
+        <fields>
+            <name>input_Phone</name>
+            <dataType>String</dataType>
+            <defaultValue>
+                <elementReference>varContact.Phone</elementReference>
+            </defaultValue>
+            <fieldText>Phone</fieldText>
+            <fieldType>InputField</fieldType>
+        </fields>
+        <showFooter>true</showFooter>
+        <showHeader>true</showHeader>
+    </screens>
+
+    <!-- Update the Contact record (DML placed AFTER the screen, not between screens) -->
+    <recordUpdates>
+        <name>update_Contact</name>
+        <label>Update Contact</label>
+        <connector>
+            <targetReference>screen_Success</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>screen_Error</targetReference>
+        </faultConnector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>recordId</elementReference>
+            </value>
+        </filters>
+        <inputAssignments>
+            <field>FirstName</field>
+            <value>
+                <elementReference>input_FirstName</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>LastName</field>
+            <value>
+                <elementReference>input_LastName</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Email</field>
+            <value>
+                <elementReference>input_Email</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Phone</field>
+            <value>
+                <elementReference>input_Phone</elementReference>
+            </value>
+        </inputAssignments>
+        <object>Contact</object>
+    </recordUpdates>
+
+    <!-- Success screen -->
+    <screens>
+        <name>screen_Success</name>
+        <label>Success</label>
+        <fields>
+            <name>display_Success</name>
+            <fieldText>&lt;p&gt;Contact updated successfully.&lt;/p&gt;</fieldText>
+            <fieldType>DisplayText</fieldType>
+        </fields>
+        <showFooter>true</showFooter>
+        <showHeader>true</showHeader>
+    </screens>
+
+    <!-- Error screen -->
+    <screens>
+        <name>screen_Error</name>
+        <label>Error</label>
+        <fields>
+            <name>display_Error</name>
+            <fieldText>&lt;p&gt;&lt;b&gt;An error occurred:&lt;/b&gt; {!$Flow.FaultMessage}&lt;/p&gt;</fieldText>
+            <fieldType>DisplayText</fieldType>
+        </fields>
+        <showFooter>true</showFooter>
+        <showHeader>true</showHeader>
+    </screens>
+
+    <environments>Default</environments>
+    <interviewLabel>Edit Contact Details {!$Flow.CurrentDateTime}</interviewLabel>
+</Flow>

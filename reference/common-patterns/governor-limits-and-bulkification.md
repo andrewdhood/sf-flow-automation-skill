@@ -306,8 +306,28 @@ Asynchronous Path (Run Asynchronously):
 - [ ] Collection variables are used to batch DML operations
 - [ ] Entry conditions prevent unnecessary flow interviews
 
+## Flow-Specific Structural Limits
+
+These are NOT per-transaction governor limits — they are org-wide or per-flow structural limits:
+
+| Limit | Number | Notes |
+|---|---|---|
+| Active flows per type per org | 2,000 | Per flow type (AutoLaunchedFlow, Flow, etc.) |
+| Flow elements executed per interview | 2,000 | Removed in API v57.0+ but still a performance concern |
+| Data elements retrieving records per flow | 100 | Get Records elements per flow definition |
+| Data elements modifying records per flow | 150 | Create/Update/Delete elements per flow definition |
+| Paused flow interviews per org | 50,000 | Cannot delete a flow with paused interviews |
+| Flow Tests per flow | 200 | Declarative tests only |
+| Scheduled flow interviews per 24 hours | 250,000 | Or (# of user licenses × 200), whichever is greater |
+| Scheduled paths per record-triggered flow | 10 | |
+| Flow interview max serialized size | 1 MB | Relevant for Pause elements — large variable data can exceed this |
+
 ## See Also
 
+- [Flow Security Model](./flow-security-model.md) (run context and sharing)
+- [Null Handling](./null-handling.md) (null vs blank patterns)
+- [Flow Testing](./flow-testing.md) (declarative tests and debugging)
+- [Flow Deployment](./flow-deployment.md) (versioning and CI/CD)
 - [Approval Processes](../approval-processes/approval-processes.md) (approval submissions consume DML)
 - [Record-Triggered Flows](../record-triggered/) (before-save vs after-save decision guide)
 - [Flow Builder](../flow-builder/) (element types and configuration reference)

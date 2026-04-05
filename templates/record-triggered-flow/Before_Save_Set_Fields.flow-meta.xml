@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>66.0</apiVersion>
+    <description>Before-save flow that auto-populates fields on Account when created or updated.
+Modifies only the triggering record — zero DML cost.</description>
+    <label>Account Before Save - Set Region</label>
+    <processType>AutoLaunchedFlow</processType>
+    <status>Draft</status>
+
+    <!-- Trigger configuration -->
+    <start>
+        <locationX>50</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>decision_Check_Country</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>BillingCountry</field>
+            <operator>IsNull</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </filters>
+        <object>Account</object>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
+        <triggerType>RecordBeforeSave</triggerType>
+    </start>
+
+    <!-- Decision: check which region based on country -->
+    <decisions>
+        <name>decision_Check_Country</name>
+        <label>Check Country</label>
+        <description>Route to the correct region assignment based on billing country</description>
+        <defaultConnector>
+            <targetReference>assign_Other_Region</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Other</defaultConnectorLabel>
+        <rules>
+            <name>outcome_North_America</name>
+            <conditionLogic>or</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.BillingCountry</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>United States</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.BillingCountry</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Canada</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>assign_NA_Region</targetReference>
+            </connector>
+            <label>North America</label>
+        </rules>
+    </decisions>
+
+    <!-- Assignment: set region to North America (no DML — modifies $Record directly) -->
+    <assignments>
+        <name>assign_NA_Region</name>
+        <label>Set Region NA</label>
+        <assignmentItems>
+            <assignToReference>$Record.Region__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>North America</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+
+    <!-- Assignment: set region to Other -->
+    <assignments>
+        <name>assign_Other_Region</name>
+        <label>Set Region Other</label>
+        <assignmentItems>
+            <assignToReference>$Record.Region__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Other</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+
+    <environments>Default</environments>
+    <interviewLabel>Account Before Save - Set Region {!$Flow.CurrentDateTime}</interviewLabel>
+</Flow>

@@ -15,7 +15,7 @@
 
 ## How It Works
 
-Flow Builder elements fall into three categories: **Interaction** (Screen, Action, Subflow, Pause, Custom Error), **Logic** (Assignment, Decision, Loop, Collection Sort, Collection Filter, Custom Error), and **Data** (Get Records, Create Records, Update Records, Delete Records). Every element executes in sequence along the connectors you draw on the canvas.
+Flow Builder elements fall into three categories: **Interaction** (Screen, Action, Subflow, Pause, Custom Error), **Logic** (Assignment, Decision, Loop, Collection Sort, Collection Filter, Transform, Custom Error), and **Data** (Get Records, Create Records, Update Records, Delete Records). Every element executes in sequence along the connectors you draw on the canvas.
 
 **Resources** are the containers that hold data within a flow. They include Variables, Constants, Formulas, Text Templates, Choices, Record Choice Sets, and Stages. Resources are created from the Toolbox panel (left side of Flow Builder) and referenced by elements throughout the flow.
 
@@ -193,6 +193,31 @@ Sorts a record collection variable by one or more fields. Available as a standal
 Filters a record collection variable down to records matching conditions. Available as a standalone element (Spring '23+).
 
 **Configuration:** Select collection variable → add filter conditions (same operators as Decision conditions) → the original collection is modified in place (filtered records are removed).
+
+### Transform
+
+Processes an entire collection without explicit looping — the modern replacement for the Loop + Assignment pattern for collection manipulation. Available as of Winter '24, with expanded capabilities in subsequent releases.
+
+**When to use Transform instead of Loop:**
+- Extracting a list of field values from a record collection (e.g., all Account IDs from a list of Contacts)
+- Converting a collection of one SObject type to another (e.g., mapping Contact fields to Lead fields)
+- Applying formula transformations to every record in a collection
+- Merging two collections via Join (Spring '25+)
+
+**Configuration:**
+| Setting | Description |
+|---------|-------------|
+| Source Collection | The input record collection to transform |
+| Target Collection | The output collection (can be a different type or a text collection) |
+| Field Mappings | Map source fields to target fields, with optional formula transformations |
+| Join (Spring '25+) | Merge two source collections on a matching key field |
+
+**Supported target types (Winter '25+):** Text, Number, Currency, Boolean, Date, DateTime.
+
+**What Transform cannot do:** Filter records — use Collection Filter for that. Transform processes every record in the source collection.
+
+**Example — Extract Account IDs without a loop:**
+Instead of looping through Contacts and assigning each `AccountId` to a text collection, use Transform with Source = Contact collection, Target = Text collection, Mapping = `AccountId`. Then use the text collection with the `In` operator on Update Records to update all matching Accounts in one DML statement.
 
 ---
 

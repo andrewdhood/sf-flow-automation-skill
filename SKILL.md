@@ -151,13 +151,34 @@ Read the relevant reference doc BEFORE designing automation:
 | Governor Limits & Bulkification | `reference/common-patterns/governor-limits-and-bulkification.md` |
 | Screen Flows | `reference/flow-builder/screen-flows.md` |
 | Flow Elements & Resources Reference | `reference/flow-builder/elements-and-resources.md` |
+| Flow Metadata XML Quick Reference | `reference/flow-builder/flow-metadata-reference.md` |
 | Approval Processes | `reference/approval-processes/approval-processes.md` |
 | Scheduled & Autolaunched Flows | `reference/scheduled-autolaunched/scheduled-and-autolaunched-flows.md` |
 | Platform Event-Triggered Flows | `reference/platform-events/platform-event-flows.md` |
 | Flow Orchestrator | `reference/orchestrator/flow-orchestrator.md` |
+| Flow Security Model (run context, sharing) | `reference/common-patterns/flow-security-model.md` |
+| Null Handling (null vs blank vs empty) | `reference/common-patterns/null-handling.md` |
+| Flow Testing & Debugging | `reference/common-patterns/flow-testing.md` |
+| Flow Deployment & Versioning | `reference/common-patterns/flow-deployment.md` |
+| Common Pitfalls (top 25) | `reference/common-pitfalls.md` |
 
 ## Checklists
 
+Offer relevant checklists when the user is building or deploying automations:
+
 | Checklist | File |
 |---|---|
-| (coming soon) | |
+| New Flow design & deployment | `checklists/new-flow-checklist.md` |
+| Approval Process setup | `checklists/approval-process-checklist.md` |
+
+## Templates
+
+Use these as starting points when generating flow metadata:
+
+| Pattern | Directory |
+|---|---|
+| Record-Triggered Flow (before-save + after-save) | `templates/record-triggered-flow/` |
+| Screen Flow (record edit with input variable) | `templates/screen-flow/` |
+| Scheduled Flow (daily batch update) | `templates/scheduled-flow/` |
+| Platform Event-Triggered Flow | `templates/platform-event-flow/` |
+| Approval Process (.approvalProcess-meta.xml) | `templates/approval-process/` |

@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>66.0</apiVersion>
+    <description>After-save flow that creates a Task when an Opportunity is marked Closed Won.
+Uses after-save because it creates a related record (costs 1 DML statement).</description>
+    <label>Opportunity After Save - Create Follow-up Task</label>
+    <processType>AutoLaunchedFlow</processType>
+    <status>Draft</status>
+
+    <!-- Trigger configuration: only fire when StageName changes to Closed Won -->
+    <start>
+        <locationX>50</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>create_FollowUp_Task</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>StageName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Closed Won</stringValue>
+            </value>
+        </filters>
+        <object>Opportunity</object>
+        <recordTriggerType>Update</recordTriggerType>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+
+    <!-- Create a follow-up Task linked to the Opportunity -->
+    <recordCreates>
+        <name>create_FollowUp_Task</name>
+        <label>Create Follow-up Task</label>
+        <description>Creates a task for the Opportunity owner to follow up after close</description>
+        <faultConnector>
+            <targetReference>fault_Log_Error</targetReference>
+        </faultConnector>
+        <inputAssignments>
+            <field>Subject</field>
+            <value>
+                <stringValue>Follow up on Closed Won Opportunity</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>WhatId</field>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>OwnerId</field>
+            <value>
+                <elementReference>$Record.OwnerId</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>ActivityDate</field>
+            <value>
+                <elementReference>formula_DueDate</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Priority</field>
+            <value>
+                <stringValue>High</stringValue>
+            </value>
+        </inputAssignments>
+        <object>Task</object>
+    </recordCreates>
+
+    <!-- Formula: due date is 7 days from now -->
+    <formulas>
+        <name>formula_DueDate</name>
+        <dataType>Date</dataType>
+        <expression>{!$Flow.CurrentDate} + 7</expression>
+    </formulas>
+
+    <!-- Fault handler: Custom Error for record-triggered flows -->
+    <customErrors>
+        <name>fault_Log_Error</name>
+        <label>Log Error</label>
+        <description>Displays error to user when task creation fails</description>
+        <customErrorMessages>
+            <errorMessage>Unable to create follow-up task: {!$Flow.FaultMessage}</errorMessage>
+            <isFieldError>false</isFieldError>
+        </customErrorMessages>
+    </customErrors>
+
+    <environments>Default</environments>
+    <interviewLabel>Opp After Save - Follow-up Task {!$Flow.CurrentDateTime}</interviewLabel>
+</Flow>

@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>66.0</apiVersion>
+    <description>Platform event-triggered flow that listens for Order_Event__e
+and creates a Task when Priority is High. Demonstrates platform event trigger
+pattern with Get Records to fetch the related record.</description>
+    <label>Order Event - Create Priority Task</label>
+    <processType>AutoLaunchedFlow</processType>
+    <status>Draft</status>
+
+    <!-- Trigger: fires when Order_Event__e is received with Priority = High -->
+    <start>
+        <locationX>50</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>get_Order</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Priority__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>High</stringValue>
+            </value>
+        </filters>
+        <object>Order_Event__e</object>
+        <triggerType>PlatformEvent</triggerType>
+    </start>
+
+    <!-- Get the related Order record using the ID from the event payload -->
+    <recordLookups>
+        <name>get_Order</name>
+        <label>Get Order Record</label>
+        <connector>
+            <targetReference>create_Priority_Task</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>fault_handler</targetReference>
+        </faultConnector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.Order_Id__c</elementReference>
+            </value>
+        </filters>
+        <object>Order</object>
+        <outputReference>varOrder</outputReference>
+        <queriedFields>Id</queriedFields>
+        <queriedFields>OwnerId</queriedFields>
+        <queriedFields>OrderNumber</queriedFields>
+    </recordLookups>
+
+    <!-- Variable to hold the queried Order -->
+    <variables>
+        <name>varOrder</name>
+        <dataType>SObject</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>Order</objectType>
+    </variables>
+
+    <!-- Create a high-priority Task for the Order owner -->
+    <recordCreates>
+        <name>create_Priority_Task</name>
+        <label>Create Priority Task</label>
+        <faultConnector>
+            <targetReference>fault_handler</targetReference>
+        </faultConnector>
+        <inputAssignments>
+            <field>Subject</field>
+            <value>
+                <stringValue>High Priority Order Requires Attention</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>WhatId</field>
+            <value>
+                <elementReference>varOrder.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>OwnerId</field>
+            <value>
+                <elementReference>varOrder.OwnerId</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Priority</field>
+            <value>
+                <stringValue>High</stringValue>
+            </value>
+        </inputAssignments>
+        <object>Task</object>
+    </recordCreates>
+
+    <!-- Fault handler — platform event flows should handle errors gracefully -->
+    <actionCalls>
+        <name>fault_handler</name>
+        <label>Log Error</label>
+        <actionName>emailSimple</actionName>
+        <actionType>emailSimple</actionType>
+        <inputParameters>
+            <name>emailSubject</name>
+            <value>
+                <stringValue>Flow Error: Order Event Processing Failed</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailBody</name>
+            <value>
+                <elementReference>$Flow.FaultMessage</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailAddresses</name>
+            <value>
+                <stringValue>admin@example.com</stringValue>
+            </value>
+        </inputParameters>
+    </actionCalls>
+
+    <environments>Default</environments>
+    <interviewLabel>Order Event Handler {!$Flow.CurrentDateTime}</interviewLabel>
+</Flow>

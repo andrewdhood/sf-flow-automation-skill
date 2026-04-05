@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>66.0</apiVersion>
+    <description>Schedule-triggered flow that runs daily, queries stale Opportunities,
+and updates their status. Demonstrates the schedule-triggered pattern with
+collection variables for bulk DML.</description>
+    <label>Daily Stale Opportunity Update</label>
+    <processType>AutoLaunchedFlow</processType>
+    <status>Draft</status>
+
+    <!-- Schedule trigger: runs daily at the configured time -->
+    <start>
+        <locationX>50</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>get_Stale_Opportunities</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>StageName</field>
+            <operator>NotEqualTo</operator>
+            <value>
+                <stringValue>Closed Won</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>StageName</field>
+            <operator>NotEqualTo</operator>
+            <value>
+                <stringValue>Closed Lost</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>LastModifiedDate</field>
+            <operator>LessThan</operator>
+            <value>
+                <elementReference>formula_30DaysAgo</elementReference>
+            </value>
+        </filters>
+        <object>Opportunity</object>
+        <schedule>
+            <frequency>Daily</frequency>
+            <startDate>2026-04-05</startDate>
+            <startTime>06:00:00.000Z</startTime>
+        </schedule>
+        <scheduledPaths>
+            <name>immediate</name>
+            <connector>
+                <targetReference>assign_Stale_Status</targetReference>
+            </connector>
+            <label>Immediate</label>
+        </scheduledPaths>
+        <triggerType>Scheduled</triggerType>
+    </start>
+
+    <!-- Formula: 30 days ago for stale check -->
+    <formulas>
+        <name>formula_30DaysAgo</name>
+        <dataType>DateTime</dataType>
+        <expression>{!$Flow.CurrentDateTime} - 30</expression>
+    </formulas>
+
+    <!-- Assignment: mark the record as stale (runs per record in the batch) -->
+    <assignments>
+        <name>assign_Stale_Status</name>
+        <label>Set Stale Status</label>
+        <assignmentItems>
+            <assignToReference>$Record.Description</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Marked stale - no activity for 30+ days</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+
+    <environments>Default</environments>
+    <interviewLabel>Daily Stale Opp Update {!$Flow.CurrentDateTime}</interviewLabel>
+</Flow>
